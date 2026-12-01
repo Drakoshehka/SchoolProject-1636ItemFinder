@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Бюро находок • ГБОУ Школа № 1636</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#3B5BDB',
+              hover: '#364FC7',
+              light: '#EDF2FF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased min-h-screen flex flex-col">
+  <div id="root" class="flex-1 flex flex-col"></div>
+
+  <!-- Внешняя база данных -->
+  <script src="./database.js"></script>
+  <!-- Автономный ИИ-агент -->
+  <script src="./ai-agent/ai_agent.js"></script>
+
+  <!-- Резервная инициализация, если index.html открыт изолированно без database.js -->
+  <script>
+    if (!window.SCHOOL_DATABASE) {
+      window.SCHOOL_DATABASE = {
+        items: [
+          {
+            id: "item-1",
+            status: "found",
+            item_name: "Синий пенал с машинками",
+            category: "Канцелярия",
+            description: "Тканевый синий пенал на молнии с принтом гоночных машинок. Внутри две синие ручки, простой карандаш и ластик.",
+            location: "Кабинет 305 (на подоконнике)",
+            date: "2026-11-18",
+            contact: "Кабинет 305, учитель информатики",
+            image: null,
+            iconType: "pencil_case"
+          },
+          {
+            id: "item-2",
+            status: "lost",
+            item_name: "Телефон iPhone 13 в черном чехле",
+            category: "Гаджеты и ключи",
+            description: "Смартфон в матовом черном силиконовом чехле, на экране защитное стекло. Оставлен на столе после большой перемены.",
+            location: "Столовая",
+            date: "2026-11-17",
+            contact: "Артём, 9 «Б» класс (обращаться на вахту)",
+            image: null,
+            iconType: "phone"
+          },
+          {
+            id: "item-3",
+            status: "found",
+            item_name: "Сменная обувь (кроссовки 38 размер)",
+            category: "Сменка и одежда",
+            description: "Светлые текстильные кроссовки 38 размера в синем мешке для сменки без подписи.",
+            location: "Спортзал",
+            date: "2026-11-18",
+            contact: "Вахта 1 этажа",
+            image: null,
+            iconType: "shoes"
+          },
+          {
+            id: "item-4",
+            status: "found",
+            item_name: "Спортивная бутылка для воды (синяя)",
+            category: "Учебники и другое",
+            description: "Многоразовая пластиковая бутылка для воды объемом 600 мл с откидной крышкой.",
+            location: "Актовый зал",
+            date: "2026-11-19",
+            contact: "Вахта 1 этажа",
+            image: null,
+            iconType: "bottle"
+          },
+          {
+            id: "item-5",
+            status: "lost",
+            item_name: "Связка ключей с красным брелоком",
+            category: "Гаджеты и ключи",
+            description: "Два квартирных ключа и магнитный чип от домофона на металлическом кольце с красным пластиковым брелоком.",
+            location: "Раздевалка",
+            date: "2026-11-19",
+            contact: "Мария, 7 «А» класс (каб. 214)",
+            image: null,
+            iconType: "keys"
+          },
+          {
+            id: "item-6",
+            status: "found",
+            item_name: "Учебник Алгебра 10 класс",
+            category: "Учебники и другое",
+            description: "Учебник по алгебре и началам математического анализа за 10 класс в прозрачной обложке, внутри закладка.",
+            location: "Библиотека",
+            date: "2026-11-20",
+            contact: "Школьная библиотека (2 этаж)",
+            image: null,
+            iconType: "book"
+          }
+        ],
+        storagePoints: [
+          { id: "sp-1", name: "Вахта 1 этажа", floor: "1 этаж, центральный вход", hours: "Пн–Пт: 07:30 – 19:00", note: "Основная точка хранения: сюда передают сменку, ключи, бутылки и гаджеты." },
+          { id: "sp-2", name: "Кабинет 305", floor: "3 этаж", hours: "Пн–Пт: 08:30 – 16:30", note: "Вещи, оставленные в кабинетах информатики и математики." },
+          { id: "sp-3", name: "Учительская", floor: "2 этаж", hours: "Пн–Пт: 08:00 – 17:30", note: "Ценные находки, документы, пропуска и электроника." },
+          { id: "sp-4", name: "Библиотека", floor: "2 этаж", hours: "Пн–Пт: 09:00 – 17:00", note: "Забытые учебники, рабочие тетради и канцелярия." }
+        ],
+        aiSettings: {
+          provider: "demo",
+          apiKey: "",
+          model: "builtin-smart-v1",
+          threshold: 70,
+          maintenanceMode: false
+        }
+      };
+    }
+  </script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo } = React;
+
+    const CATEGORIES = [
+      "Канцелярия",
+      "Сменка и одежда",
+      "Гаджеты и ключи",
+      "Учебники и другое"
+    ];
+
+    const STORAGE_KEYS = {
+      items: "school1636_items_v1",
+      storagePoints: "school1636_storage_v1",
+      aiSettings: "school1636_ai_v1",
+      logs: "school1636_logs_v1",
+      adminAuth: "school1636_admin_auth_v1"
+    };
+
+    const safeReadLS = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        return JSON.parse(raw);
+      } catch (e) {
+        return fallback;
+      }
+    };
+
+    const safeWriteLS = (key, val) => {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const formatDateRu = (isoDate) => {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
+      return isoDate;
+    };
+
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+
+    // Сжатие изображений до 800px для экономии места в localStorage
+    const compressImageFile = (file) =>
+      new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Ошибка чтения файла"));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => resolve(ev.target.result);
+          img.onload = () => {
+            const maxW = 800;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+    // Генератор тестовых изображений для 3 демо-кнопок ИИ
+    const createDemoSampleImage = (kind) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 400;
+      canvas.height = 280;
+      const ctx = canvas.getContext("2d");
+
+      const palettes = {
+        pencil_case: { bg1: "#DBEAFE", bg2: "#BFDBFE", accent: "#2563EB", title: "Синий пенал" },
+        phone: { bg1: "#E2E8F0", bg2: "#CBD5E1", accent: "#1E293B", title: "Черный смартфон" },
+        shoes: { bg1: "#EDE9FE", bg2: "#DDD6FE", accent: "#7C3AED", title: "Кроссовки" }
+      };
+      const p = palettes[kind] || palettes.pencil_case;
+      const grad = ctx.createLinearGradient(0, 0, 400, 280);
+      grad.addColorStop(0, p.bg1);
+      grad.addColorStop(1, p.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 400, 280);
+
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.beginPath();
+      ctx.roundRect(70, 45, 260, 190, 22);
+      ctx.fill();
+
+      ctx.fillStyle = p.accent;
+      if (kind === "pencil_case") {
+        ctx.beginPath();
+        ctx.roundRect(120, 105, 160, 62, 16);
+        ctx.fill();
+        ctx.fillStyle = "#93C5FD";
+        ctx.fillRect(132, 118, 136, 8);
+      } else if (kind === "phone") {
+        ctx.beginPath();
+        ctx.roundRect(162, 68, 76, 136, 14);
+        ctx.fill();
+        ctx.fillStyle = "#38BDF8";
+        ctx.beginPath();
+        ctx.roundRect(169, 78, 62, 114, 8);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.roundRect(125, 128, 150, 42, 14);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(125, 158, 150, 12);
+      }
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "600 15px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`Демо-фото: ${p.title}`, 200, 222);
+
+      return canvas.toDataURL("image/png");
+    };
+
+    // Встроенные SVG-иконки
+    const Icons = {
+      Search: ({ className = "w-5 h-5" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      ),
+      Shield: ({ className = "w-4 h-4" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z" />
+        </svg>
+      ),
+      Scan: ({ className = "w-6 h-6" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 7V5a1 1 0 011-1h2m10 0h2a1 1 0 011 1v2m0 10v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2m5-5a3 3 0 106 0 3 3 0 00-6 0z" />
+        </svg>
+      ),
+      PlusHand: ({ className = "w-6 h-6" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+      ),
+      Pin: ({ className = "w-6 h-6" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
+          <circle cx="12" cy="11" r="2.2" />
+        </svg>
+      ),
+      Chart: ({ className = "w-6 h-6" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 20h16M7 16v-5m5 5V7m5 9v-8" />
+        </svg>
+      ),
+      Sparkles: ({ className = "w-5 h-5" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9.8 15.9L9 19l-.8-3.1a3 3 0 00-2.1-2.1L3 13l3.1-.8a3 3 0 002.1-2.1L9 7l.8 3.1a3 3 0 002.1 2.1L15 13l-3.1.8a3 3 0 00-2.1 2.1zM18 8l-.4 1.6L16 10l1.6.4L18 12l.4-1.6L20 10l-1.6-.4L18 8z" />
+        </svg>
+      ),
+      Paperclip: ({ className = "w-5 h-5" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
+        </svg>
+      ),
+      Send: ({ className = "w-5 h-5" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+        </svg>
+      ),
+      Download: ({ className = "w-4 h-4" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+        </svg>
+      ),
+      Close: ({ className = "w-5 h-5" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      ),
+      GradCap: ({ className = "w-5 h-5" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 12v5c3 2 9 2 12 0v-5" />
+        </svg>
+      ),
+      Expand: ({ className = "w-5 h-5" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4" />
+        </svg>
+      ),
+      Collapse: ({ className = "w-5 h-5" }) => (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M8 4v4H4M20 8h-4V4M4 16h4v4M16 20v-4h4" />
+        </svg>
+      )
+    };
+
+    // Иллюстрация для карточки без фото
+    const ItemIllustration = ({ iconType, category }) => {
+      const resolved = iconType || (
+        category === "Канцелярия" ? "pencil_case" :
+        category === "Сменка и одежда" ? "shoes" :
+        category === "Гаджеты и ключи" ? "phone" : "book"
+      );
+
+      switch (resolved) {
+        case "pencil_case":
+          return (
+            <svg viewBox="0 0 64 64" className="w-14 h-14 drop-shadow-sm">
+              <g transform="rotate(-35 32 32)">
+                <rect x="14" y="24" width="36" height="14" rx="3" fill="#FB923C" />
+                <rect x="44" y="24" width="8" height="14" rx="2" fill="#F43F5E" />
+                <polygon points="14,24 6,31 14,38" fill="#FDE68A" />
+                <polygon points="8,29 6,31 8,33" fill="#1E293B" />
+              </g>
+            </svg>
+          );
+        case "phone":
+          return (
+            <svg viewBox="0 0 64 64" className="w-14 h-14 drop-shadow-sm">
+              <rect x="19" y="10" width="26" height="44" rx="5" fill="#1E293B" />
+              <rect x="22" y="15" width="20" height="32" rx="2" fill="#3B82F6" />
+              <rect x="24" y="18" width="4" height="4" rx="1" fill="#FBBF24" />
+              <rect x="30" y="18" width="4" height="4" rx="1" fill="#34D399" />
+              <rect x="36" y="18" width="4" height="4" rx="1" fill="#F472B6" />
+              <circle cx="32" cy="50" r="1.8" fill="#94A3B8" />
+            </svg>
+          );
+        case "shoes":
+          return (
+            <svg viewBox="0 0 64 64" className="w-14 h-14 drop-shadow-sm">
+              <path d="M12 36c4-6 10-12 14-14l10 10c6 2 14 4 16 8v4H12v-8z" fill="#8B5CF6" />
+              <rect x="12" y="42" width="40" height="5" rx="2.5" fill="#F8FAFC" />
+              <path d="M27 26l4 4M31 30l4 4" stroke="#E2E8F0" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          );
+        case "bottle":
+          return (
+            <svg viewBox="0 0 64 64" className="w-14 h-14 drop-shadow-sm">
+              <rect x="26" y="10" width="12" height="6" rx="2" fill="#3B82F6" />
+              <rect x="22" y="16" width="20" height="36" rx="6" fill="#60A5FA" />
+              <rect x="22" y="28" width="20" height="10" fill="#93C5FD" />
+            </svg>
+          );
+        case "keys":
+          return (
+            <svg viewBox="0 0 64 64" className="w-14 h-14 drop-shadow-sm">
+              <g transform="rotate(-35 32 32)">
+                <circle cx="20" cy="32" r="9" fill="#F59E0B" />
+                <circle cx="20" cy="32" r="3.5" fill="#FEF3C7" />
+                <rect x="28" y="29" width="22" height="6" rx="2" fill="#F59E0B" />
+                <rect x="42" y="35" width="4" height="5" rx="1" fill="#F59E0B" />
+                <rect x="35" y="35" width="4" height="4" rx="1" fill="#F59E0B" />
+              </g>
+            </svg>
+          );
+        case "calculator":
+          return (
+            <svg viewBox="0 0 64 64" className="w-14 h-14 drop-shadow-sm">
+              <rect x="18" y="10" width="28" height="44" rx="5" fill="#334155" />
+              <rect x="22" y="15" width="20" height="10" rx="2" fill="#A7F3D0" />
+              <circle cx="25" cy="32" r="2.5" fill="#94A3B8" />
+              <circle cx="32" cy="32" r="2.5" fill="#94A3B8" />
+              <circle cx="39" cy="32" r="2.5" fill="#94A3B8" />
+              <circle cx="25" cy="40" r="2.5" fill="#94A3B8" />
+              <circle cx="32" cy="40" r="2.5" fill="#94A3B8" />
+              <circle cx="39" cy="40" r="2.5" fill="#F59E0B" />
+            </svg>
+          );
+        default:
+          return (
+            <svg viewBox="0 0 64 64" className="w-14 h-14 drop-shadow-sm">
+              <rect x="17" y="12" width="30" height="40" rx="4" fill="#2563EB" />
+              <rect x="21" y="12" width="4" height="40" fill="#1D4ED8" />
+              <rect x="28" y="20" width="14" height="6" rx="1.5" fill="#BFDBFE" />
+            </svg>
+          );
+      }
+    };
+
+    const getCardBannerStyle = (item) => {
+      if (item.status === "returned") return "bg-slate-100";
+      if (item.iconType === "pencil_case" || item.iconType === "book") return "bg-[#D1F5DF]";
+      if (item.iconType === "phone") return "bg-[#DCEEFF]";
+      if (item.iconType === "shoes") return "bg-[#EAE6FA]";
+      if (item.iconType === "bottle") return "bg-[#FEF3C7]";
+      if (item.iconType === "keys") return "bg-[#FCE7E7]";
+      return item.status === "found" ? "bg-[#D1F5DF]" : "bg-[#FEF3C7]";
+    };
+
+    const StatusBadge = ({ status }) => {
+      if (status === "found") {
+        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Найдено</span>;
+      }
+      if (status === "lost") {
+        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Потеряно</span>;
+      }
+      return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">Возвращено</span>;
+    };
+
+    // Локальный эвристический ИИ-анализатор (автономный демо-режим)
+    const runDemoAI = (text, fileName, items, threshold) => {
+      const q = `${text || ""} ${fileName || ""}`.toLowerCase();
+      let detectedName = "Школьная вещь";
+      let detectedCategory = "Учебники и другое";
+      let detectedIcon = "book";
+      let keywords = [];
+
+      if (q.includes("пенал") || q.includes("pencil") || q.includes("ручк") || q.includes("карандаш")) {
+        detectedName = "Пенал";
+        detectedCategory = "Канцелярия";
+        detectedIcon = "pencil_case";
+        keywords = ["пенал", "ручк", "карандаш", "син"];
+      } else if (q.includes("калькулятор") || q.includes("calc")) {
+        detectedName = "Калькулятор";
+        detectedCategory = "Канцелярия";
+        detectedIcon = "calculator";
+        keywords = ["калькулятор", "экран", "кнопк"];
+      } else if (q.includes("бутыл") || q.includes("вода") || q.includes("water") || q.includes("bottle")) {
+        detectedName = "Бутылка для воды";
+        detectedCategory = "Учебники и другое";
+        detectedIcon = "bottle";
+        keywords = ["бутыл", "вод", "спортивн"];
+      } else if (q.includes("телефон") || q.includes("iphone") || q.includes("смартфон") || q.includes("phone")) {
+        detectedName = "Смартфон";
+        detectedCategory = "Гаджеты и ключи";
+        detectedIcon = "phone";
+        keywords = ["телефон", "iphone", "смартфон", "чехл", "черн"];
+      } else if (q.includes("кроссов") || q.includes("сменк") || q.includes("обув") || q.includes("shoes")) {
+        detectedName = "Сменная обувь (кроссовки)";
+        detectedCategory = "Сменка и одежда";
+        detectedIcon = "shoes";
+        keywords = ["кроссов", "смен", "обув", "38"];
+      } else if (q.includes("ключ") || q.includes("брелок") || q.includes("key")) {
+        detectedName = "Связка ключей";
+        detectedCategory = "Гаджеты и ключи";
+        detectedIcon = "keys";
+        keywords = ["ключ", "брелок", "домофон"];
+      } else if (q.includes("учебник") || q.includes("книг") || q.includes("алгебр")) {
+        detectedName = "Учебник";
+        detectedCategory = "Учебники и другое";
+        detectedIcon = "book";
+        keywords = ["учебник", "алгебр", "класс", "книг"];
+      }
+
+      const scored = items
+        .filter((it) => it.status !== "returned")
+        .map((it) => {
+          const hay = `${it.item_name} ${it.category} ${it.description} ${it.location}`.toLowerCase();
+          let score = 45;
+          if (it.category === detectedCategory) score += 22;
+          if (it.iconType === detectedIcon) score += 18;
+          keywords.forEach((kw) => {
+            if (hay.includes(kw)) score += 7;
+          });
+          if (text) {
+            text.toLowerCase().split(/\s+/).filter((w) => w.length > 2).forEach((w) => {
+              if (hay.includes(w)) score += 8;
+            });
+          }
+          return { item: it, score: Math.min(98, score) };
+        })
+        .filter((x) => x.score >= threshold)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+      return {
+        detectedName,
+        detectedCategory,
+        detectedIcon,
+        confidence: scored.length ? scored[0].score : 86,
+        matches: scored
+      };
+    };
+
+    function App() {
+      const [activeTab, setActiveTab] = useState("home"); // home | ai | dataset | admin
+      const [items, setItems] = useState(() => safeReadLS(STORAGE_KEYS.items, window.SCHOOL_DATABASE.items));
+      const [storagePoints, setStoragePoints] = useState(() => safeReadLS(STORAGE_KEYS.storagePoints, window.SCHOOL_DATABASE.storagePoints));
+      const [aiSettings, setAiSettings] = useState(() => safeReadLS(STORAGE_KEYS.aiSettings, window.SCHOOL_DATABASE.aiSettings));
+      const [logs, setLogs] = useState(() => safeReadLS(STORAGE_KEYS.logs, [
+        { id: "log-1", time: new Date().toLocaleString("ru-RU"), action: "Инициализация базы данных из database.js" }
+      ]));
+
+      const [toast, setToast] = useState(null);
+      const [statusFilter, setStatusFilter] = useState("all");
+      const [categoryFilter, setCategoryFilter] = useState("all");
+      const [searchQuery, setSearchQuery] = useState("");
+
+      // Модальные окна
+      const [addModalMode, setAddModalMode] = useState(null); // null | 'found' | 'lost'
+      const [prefillAdd, setPrefillAdd] = useState(null);
+      const [detailItem, setDetailItem] = useState(null);
+      const [fullscreenImage, setFullscreenImage] = useState(null);
+      const [showStorageModal, setShowStorageModal] = useState(false);
+      const [showStatsModal, setShowStatsModal] = useState(false);
+      const [confirmDialog, setConfirmDialog] = useState(null);
+
+      // Админка
+      const [isAdminAuthed, setIsAdminAuthed] = useState(() => safeReadLS(STORAGE_KEYS.adminAuth, false));
+      const [showAdminLogin, setShowAdminLogin] = useState(false);
+      const [adminTab, setAdminTab] = useState("ai"); // ai | moderation | system
+
+      useEffect(() => { safeWriteLS(STORAGE_KEYS.items, items); }, [items]);
+      useEffect(() => { safeWriteLS(STORAGE_KEYS.storagePoints, storagePoints); }, [storagePoints]);
+      useEffect(() => { safeWriteLS(STORAGE_KEYS.aiSettings, aiSettings); }, [aiSettings]);
+      useEffect(() => { safeWriteLS(STORAGE_KEYS.logs, logs); }, [logs]);
+      useEffect(() => { safeWriteLS(STORAGE_KEYS.adminAuth, isAdminAuthed); }, [isAdminAuthed]);
+
+      const notify = (text, type = "success") => {
+        setToast({ text, type });
+        setTimeout(() => setToast(null), 3500);
+      };
+
+      const addLog = (action) => {
+        setLogs((prev) => [{ id: `log-${Date.now()}`, time: new Date().toLocaleString("ru-RU"), action }, ...prev].slice(0, 100));
+      };
+
+      // Закрытие модалок по Esc
+      useEffect(() => {
+        const onKey = (e) => {
+          if (e.key === "Escape") {
+            if (fullscreenImage) { setFullscreenImage(null); return; }
+            setAddModalMode(null);
+            setDetailItem(null);
+            setShowStorageModal(false);
+            setShowStatsModal(false);
+            setShowAdminLogin(false);
+            setConfirmDialog(null);
+          }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+      }, []);
+
+      const filteredItems = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        return items.filter((it) => {
+          if (statusFilter !== "all" && it.status !== statusFilter) return false;
+          if (categoryFilter !== "all" && it.category !== categoryFilter) return false;
+          if (q) {
+            const hay = `${it.item_name} ${it.description} ${it.location} ${it.category}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }, [items, statusFilter, categoryFilter, searchQuery]);
+
+      const handleCreateItem = (newItem) => {
+        const created = {
+          ...newItem,
+          id: `item-${Date.now()}`,
+        };
+        setItems((prev) => [created, ...prev]);
+        notify(created.status === "found" ? "Находка добавлена в общую ленту!" : "Заявка о потере опубликована!");
+        setAddModalMode(null);
+        setPrefillAdd(null);
+      };
+
+      const handleMarkReturned = (id) => {
+        setItems((prev) => prev.map((it) => (it.id === id ? { ...it, status: "returned" } : it)));
+        if (detailItem && detailItem.id === id) {
+          setDetailItem({ ...detailItem, status: "returned" });
+        }
+        addLog(`Карточка ${id} отмечена как «Возвращено»`);
+        notify("Отлично! Вещь отмечена как возвращенная.");
+      };
+
+      const exportCSV = (filename, rows, headers) => {
+        const escapeCell = (v) => {
+          const s = String(v ?? "").replace(/"/g, '""');
+          return `"${s}"`;
+        };
+        const lines = [
+          headers.map(escapeCell).join(";"),
+          ...rows.map((r) => r.map(escapeCell).join(";"))
+        ];
+        const csvContent = "\uFEFF" + lines.join("\r\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        notify(`Файл ${filename} скачан`);
+      };
+
+      const openAdmin = () => {
+        if (isAdminAuthed) {
+          setActiveTab("admin");
+        } else {
+          setShowAdminLogin(true);
+        }
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col bg-white">
+          {/* Тост-уведомления */}
+          {toast && (
+            <div className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all ${toast.type === "error" ? "bg-rose-600" : "bg-slate-900"}`}>
+              {toast.text}
+            </div>
+          )}
+
+          {/* Шапка (Header) */}
+          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <button
+                onClick={() => setActiveTab("home")}
+                className="flex items-center gap-3 text-left focus:outline-none"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[#3B5BDB] text-white flex items-center justify-center shadow-sm">
+                  <Icons.Search className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="font-bold text-slate-900 leading-tight text-base">Бюро находок</div>
+                  <div className="text-xs font-medium text-[#3B5BDB]">ГБОУ Школа № 1636</div>
+                </div>
+              </button>
+
+              <nav className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => setActiveTab("home")}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition ${activeTab === "home" ? "bg-[#3B5BDB] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
+                >
+                  Главная
+                </button>
+                <button
+                  onClick={() => setActiveTab("ai")}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition inline-flex items-center gap-2 ${activeTab === "ai" ? "bg-[#3B5BDB] text-white shadow-sm" : "bg-[#EDF2FF] text-[#3B5BDB] hover:bg-[#DBE4FF]"}`}
+                >
+                  <span>ИИ-Помощник</span>
+                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${activeTab === "ai" ? "bg-white text-[#3B5BDB]" : "bg-[#3B5BDB] text-white"}`}>AI</span>
+                </button>
+                <button
+                  onClick={openAdmin}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition inline-flex items-center gap-1.5 border ${activeTab === "admin" ? "bg-slate-900 text-white border-slate-900" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
+                >
+                  <Icons.Shield className="w-4 h-4" />
+                  <span>Админ-панель</span>
+                </button>
+              </nav>
+            </div>
+
+            {aiSettings.maintenanceMode && (
+              <div className="bg-amber-50 border-t border-amber-200 px-4 py-2 text-center text-xs sm:text-sm text-amber-800 font-medium">
+                Внимание: сервис находится в режиме технических работ. Отправка запросов в ИИ-помощнике временно ограничена.
+              </div>
+            )}
+          </header>
+
+          {/* Основной контент */}
+          <main className="flex-1 flex flex-col">
+            {activeTab === "home" && (
+              <>
+                {/* Hero + Быстрый доступ */}
+                <section className="bg-white pt-10 pb-14 px-4 sm:px-6 lg:px-8">
+                  <div className="max-w-5xl mx-auto text-center">
+                    <span className="inline-block px-4 py-1.5 rounded-full bg-[#EDF2FF] text-[#3B5BDB] text-xs font-semibold mb-5">
+                      ГБОУ Школа № 1636 • Умный сервис поиска вещей
+                    </span>
+                    <h1 className="text-3xl sm:text-5xl font-extrabold text-[#3B5BDB] tracking-tight leading-tight">
+                      Потерял вещь в школе? Найдем за пару кликов!
+                    </h1>
+                    <p className="mt-4 text-slate-500 text-base sm:text-lg max-w-2xl mx-auto">
+                      Умное бюро находок с ИИ-помощником: распознает вещь по фотографии и сверяет её с общей базой потерянных и найденных предметов.
+                    </p>
+                  </div>
+
+                  <div className="max-w-6xl mx-auto mt-12">
+                    <div className="text-center mb-6">
+                      <h2 className="text-xl sm:text-2xl font-bold text-slate-900">Быстрый доступ</h2>
+                      <p className="text-sm text-slate-500 mt-1">Выберите действие — карточки связаны с ИИ-помощником и общей базой вещей</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                      <button
+                        onClick={() => setActiveTab("ai")}
+                        className="bg-[#F5F7FA] hover:bg-white rounded-2xl p-5 text-center transition hover:shadow-md border border-transparent hover:border-slate-200 flex flex-col items-center"
+                      >
+                        <div className="w-11 h-11 rounded-xl bg-blue-100 text-[#3B5BDB] flex items-center justify-center mb-3">
+                          <Icons.Scan className="w-5 h-5" />
+                        </div>
+                        <div className="font-semibold text-slate-900 text-sm">Найти по фото (ИИ)</div>
+                        <div className="text-xs text-slate-500 mt-1 leading-relaxed">Загрузите фото — ИИ распознает вещь и сверит с базой.</div>
+                      </button>
+
+                      <button
+                        onClick={() => { setPrefillAdd(null); setAddModalMode("found"); }}
+                        className="bg-[#F5F7FA] hover:bg-white rounded-2xl p-5 text-center transition hover:shadow-md border border-transparent hover:border-slate-200 flex flex-col items-center"
+                      >
+                        <div className="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
+                          <Icons.PlusHand className="w-5 h-5" />
+                        </div>
+                        <div className="font-semibold text-slate-900 text-sm">Я нашел вещь</div>
+                        <div className="text-xs text-slate-500 mt-1 leading-relaxed">Добавьте находку: фото, место и где её забрать.</div>
+                      </button>
+
+                      <button
+                        onClick={() => { setPrefillAdd(null); setAddModalMode("lost"); }}
+                        className="bg-[#F5F7FA] hover:bg-white rounded-2xl p-5 text-center transition hover:shadow-md border border-transparent hover:border-slate-200 flex flex-col items-center"
+                      >
+                        <div className="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3">
+                          <Icons.Search className="w-5 h-5" />
+                        </div>
+                        <div className="font-semibold text-slate-900 text-sm">Я потерял вещь</div>
+                        <div className="text-xs text-slate-500 mt-1 leading-relaxed">Оставьте заявку — она появится в общей ленте.</div>
+                      </button>
+
+                      <button
+                        onClick={() => setShowStorageModal(true)}
+                        className="bg-[#F5F7FA] hover:bg-white rounded-2xl p-5 text-center transition hover:shadow-md border border-transparent hover:border-slate-200 flex flex-col items-center"
+                      >
+                        <div className="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center mb-3">
+                          <Icons.Pin className="w-5 h-5" />
+                        </div>
+                        <div className="font-semibold text-slate-900 text-sm">Где забрать вещи</div>
+                        <div className="text-xs text-slate-500 mt-1 leading-relaxed">Точки хранения: вахта, кабинет 305, учительская.</div>
+                      </button>
+
+                      <button
+                        onClick={() => setShowStatsModal(true)}
+                        className="bg-[#F5F7FA] hover:bg-white rounded-2xl p-5 text-center transition hover:shadow-md border border-transparent hover:border-slate-200 flex flex-col items-center"
+                      >
+                        <div className="w-11 h-11 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center mb-3">
+                          <Icons.Chart className="w-5 h-5" />
+                        </div>
+                        <div className="font-semibold text-slate-900 text-sm">Статистика потерь</div>
+                        <div className="text-xs text-slate-500 mt-1 leading-relaxed">Сводка по категориям на основе текущей базы.</div>
+                      </button>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Актуальная база вещей (на пастельном градиенте) */}
+                <section className="flex-1 bg-gradient-to-r from-[#B8E6C1] via-[#A8D5E5] to-[#C5B9E8] py-12 px-4 sm:px-6 lg:px-8">
+                  <div className="max-w-6xl mx-auto">
+                    <div className="text-center">
+                      <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">Актуальная база вещей</h2>
+                      <p className="text-sm text-slate-700 mt-1.5">Все заявки учеников: добавленные карточки сохраняются на вашем устройстве</p>
+                    </div>
+
+                    {/* Фильтры-пилюли */}
+                    <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                      {[
+                        { id: "all", label: "Все" },
+                        { id: "found", label: "Найдено" },
+                        { id: "lost", label: "Потеряно" },
+                        { id: "returned", label: "Возвращено" }
+                      ].map((f) => (
+                        <button
+                          key={f.id}
+                          onClick={() => { setStatusFilter(f.id); setCategoryFilter("all"); }}
+                          className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition ${statusFilter === f.id && categoryFilter === "all" ? "bg-[#3B5BDB] text-white shadow-sm" : "bg-white/90 text-slate-700 hover:bg-white"}`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                      {CATEGORIES.map((cat) => (
+                        <button
+                          key={cat}
+                          onClick={() => {
+                            if (categoryFilter === cat) {
+                              setCategoryFilter("all");
+                            } else {
+                              setCategoryFilter(cat);
+                              setStatusFilter("all");
+                            }
+                          }}
+                          className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition ${categoryFilter === cat ? "bg-[#3B5BDB] text-white shadow-sm" : "bg-white/90 text-slate-700 hover:bg-white"}`}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Живой поиск */}
+                    <div className="max-w-md mx-auto mt-4">
+                      <div className="relative">
+                        <Icons.Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder="Живой поиск: пенал, столовая..."
+                          className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#3B5BDB]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Сетка карточек */}
+                    {filteredItems.length === 0 ? (
+                      <div className="mt-10 bg-white/90 rounded-2xl p-8 text-center text-slate-600 max-w-lg mx-auto">
+                        По вашему запросу ничего не найдено. Попробуйте сбросить фильтры или воспользоваться ИИ-помощником.
+                      </div>
+                    ) : (
+                      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {filteredItems.map((item) => (
+                          <div
+                            key={item.id}
+                            className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col"
+                          >
+                            <div className={`relative h-36 flex items-center justify-center ${item.image ? "bg-slate-100" : getCardBannerStyle(item)}`}>
+                              {item.image ? (
+                                <img src={item.image} alt={item.item_name} className="w-full h-full object-cover" />
+                              ) : (
+                                <ItemIllustration iconType={item.iconType} category={item.category} />
+                              )}
+                              <div className="absolute top-3 left-3">
+                                <StatusBadge status={item.status} />
+                              </div>
+                            </div>
+
+                            <div className="p-5 flex-1 flex flex-col justify-between">
+                              <div>
+                                <div className="text-xs text-slate-400 font-medium">{formatDateRu(item.date)}</div>
+                                <h3 className="mt-1 font-bold text-slate-900 text-base leading-snug">{item.item_name}</h3>
+                                <div className="mt-1 text-xs text-slate-500">{item.location}</div>
+                              </div>
+                              <div className="mt-4 flex justify-end">
+                                <button
+                                  onClick={() => setDetailItem(item)}
+                                  className="px-4 py-1.5 rounded-full bg-[#3B5BDB] hover:bg-[#364FC7] text-white text-xs font-semibold transition inline-flex items-center gap-1"
+                                >
+                                  <span>Подробнее</span>
+                                  <span>&rsaquo;</span>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              </>
+            )}
+
+            {activeTab === "ai" && (
+              <AIAssistantView
+                items={items}
+                aiSettings={aiSettings}
+                onOpenItem={(it) => setDetailItem(it)}
+                onPublishFromAI={(draft) => {
+                  setPrefillAdd(draft);
+                  setAddModalMode("found");
+                }}
+              />
+            )}
+
+            {activeTab === "admin" && isAdminAuthed && (
+              <AdminView
+                items={items}
+                setItems={setItems}
+                storagePoints={storagePoints}
+                setStoragePoints={setStoragePoints}
+                aiSettings={aiSettings}
+                setAiSettings={setAiSettings}
+                logs={logs}
+                addLog={addLog}
+                notify={notify}
+                setConfirmDialog={setConfirmDialog}
+                onLogout={() => {
+                  setIsAdminAuthed(false);
+                  setActiveTab("home");
+                  notify("Вы вышли из админ-панели");
+                }}
+                onDownloadDatasetCSV={() => {
+                  const headers = ["id", "status", "item_name", "category", "description", "location", "date", "contact"];
+                  const rows = items.map((i) => headers.map((h) => i[h] || ""));
+                  exportCSV("bureau_nahodok_1636.csv", rows, headers);
+                }}
+                onResetDB={() => {
+                  setConfirmDialog({
+                    title: "Сбросить базу к исходной?",
+                    message: "Все добавленные на этом устройстве карточки будут заменены стартовыми данными из файла database.js.",
+                    onConfirm: () => {
+                      setItems(window.SCHOOL_DATABASE.items);
+                      setStoragePoints(window.SCHOOL_DATABASE.storagePoints);
+                      addLog("База сброшена к исходным данным database.js");
+                      notify("База восстановлена из database.js");
+                      setConfirmDialog(null);
+                    }
+                  });
+                }}
+                onExportAll={() => {
+                  const headers = ["Тип", "ID", "Статус/Время", "Название/Действие", "Категория", "Место", "Дата", "Контакт"];
+                  const itemRows = items.map((i) => ["Вещь", i.id, i.status, i.item_name, i.category, i.location, i.date, i.contact]);
+                  const logRows = logs.map((l) => ["Лог", l.id, l.time, l.action, "", "", "", ""]);
+                  exportCSV("bureau_1636_full_export.csv", [...itemRows, ...logRows], headers);
+                }}
+              />
+            )}
+          </main>
+
+          {/* Футер */}
+          <footer className="bg-[#0B132B] text-slate-300 py-8 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-6 pb-6 border-b border-slate-800">
+              <div className="max-w-md">
+                <div className="flex items-center gap-2 text-white font-semibold text-sm">
+                  <Icons.GradCap className="w-5 h-5 text-blue-400" />
+                  <span>Бюро находок • ГБОУ Школа № 1636</span>
+                </div>
+                <p className="mt-2 text-xs text-slate-400 leading-relaxed">
+                  Учебный школьный проект ГБОУ Школа № 1636: платформа для поиска потерянных и найденных вещей со встроенным ИИ-помощником. Не является коммерческим сервисом.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2 text-xs">
+                <div className="text-slate-400 flex items-center gap-1.5">
+                  <Icons.Search className="w-3.5 h-3.5 text-blue-400" />
+                  <span>
+                    {aiSettings.provider === "demo"
+                      ? "ИИ-помощник работает офлайн (Демо)"
+                      : `Подключен провайдер: ${aiSettings.provider}`}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="max-w-6xl mx-auto pt-4 text-[11px] text-slate-500">
+              © 2026 ГБОУ Школа № 1636 • Школьный проект «Бюро находок»
+            </div>
+          </footer>
+
+          {/* Модальное окно добавления карточки */}
+          {addModalMode && (
+            <AddItemModal
+              mode={addModalMode}
+              prefill={prefillAdd}
+              onClose={() => { setAddModalMode(null); setPrefillAdd(null); }}
+              onSubmit={handleCreateItem}
+            />
+          )}
+
+          {/* Модальное окно деталей карточки */}
+          {detailItem && (
+            <ModalWrapper onClose={() => setDetailItem(null)} title={detailItem.item_name}>
+              <div className="space-y-4">
+                <div className={`relative rounded-xl overflow-hidden flex items-center justify-center ${detailItem.image ? "bg-slate-900 min-h-[14rem] max-h-80" : `h-48 ${getCardBannerStyle(detailItem)}`}`}>
+                  {detailItem.image ? (
+                    <>
+                      <img
+                        src={detailItem.image}
+                        alt={detailItem.item_name}
+                        onClick={() => setFullscreenImage({ src: detailItem.image, title: detailItem.item_name })}
+                        title="Нажмите, чтобы открыть на весь экран"
+                        className="max-h-80 w-full object-contain cursor-zoom-in"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setFullscreenImage({ src: detailItem.image, title: detailItem.item_name })}
+                        title="Развернуть на весь экран"
+                        className="absolute bottom-2.5 right-2.5 p-2 rounded-lg bg-black/65 hover:bg-black/85 text-white transition shadow"
+                      >
+                        <Icons.Expand className="w-4 h-4" />
+                      </button>
+                    </>
+                  ) : (
+                    <ItemIllustration iconType={detailItem.iconType} category={detailItem.category} />
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge status={detailItem.status} />
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">{detailItem.category}</span>
+                  <span className="text-xs text-slate-400 ml-auto">{formatDateRu(detailItem.date)}</span>
+                </div>
+                <div className="text-sm text-slate-700 leading-relaxed">{detailItem.description}</div>
+                <div className="bg-slate-50 rounded-xl p-3.5 space-y-1.5 text-xs sm:text-sm">
+                  <div><span className="font-semibold text-slate-700">Место:</span> {detailItem.location}</div>
+                  <div><span className="font-semibold text-slate-700">Контакт:</span> {detailItem.contact}</div>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    onClick={() => setDetailItem(null)}
+                    className="px-4 py-2 rounded-full text-sm font-medium text-slate-600 hover:bg-slate-100"
+                  >
+                    Закрыть
+                  </button>
+                  {detailItem.status !== "returned" && (
+                    <button
+                      onClick={() => handleMarkReturned(detailItem.id)}
+                      className="px-5 py-2 rounded-full text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"
+                    >
+                      Отметить как возвращено
+                    </button>
+                  )}
+                </div>
+              </div>
+            </ModalWrapper>
+          )}
+
+          {/* Модальное окно точек хранения */}
+          {showStorageModal && (
+            <ModalWrapper onClose={() => setShowStorageModal(false)} title="Где забрать найденные вещи">
+              <div className="space-y-3">
+                {storagePoints.map((sp) => (
+                  <div key={sp.id} className="bg-[#F5F7FA] rounded-xl p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-bold text-slate-900 text-sm">{sp.name}</div>
+                      <span className="text-xs text-[#3B5BDB] font-medium">{sp.floor}</span>
+                    </div>
+                    <div className="text-xs text-slate-500 mt-1">{sp.hours}</div>
+                    {sp.note && <div className="text-xs text-slate-600 mt-1.5">{sp.note}</div>}
+                  </div>
+                ))}
+              </div>
+            </ModalWrapper>
+          )}
+
+          {/* Модальное окно статистики */}
+          {showStatsModal && (
+            <StatsModal items={items} onClose={() => setShowStatsModal(false)} />
+          )}
+
+          {/* Модальное окно входа в админку */}
+          {showAdminLogin && (
+            <AdminLoginModal
+              onClose={() => setShowAdminLogin(false)}
+              onSuccess={() => {
+                setIsAdminAuthed(true);
+                setShowAdminLogin(false);
+                setActiveTab("admin");
+                addLog("Вход в админ-панель выполнен");
+                notify("Добро пожаловать в админ-панель");
+              }}
+            />
+          )}
+
+          {/* Полноэкранный просмотр изображения */}
+          {fullscreenImage && (
+            <div
+              className="fixed inset-0 z-[60] bg-black/95 flex items-center justify-center p-4"
+              onClick={() => setFullscreenImage(null)}
+            >
+              <div className="relative max-w-6xl w-full h-full flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+                <img
+                  src={fullscreenImage.src}
+                  alt={fullscreenImage.title}
+                  onClick={() => setFullscreenImage(null)}
+                  className="max-h-full max-w-full object-contain rounded-lg cursor-zoom-out select-none"
+                />
+                <div className="absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-black/60 text-white text-xs sm:text-sm font-medium">
+                  {fullscreenImage.title}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFullscreenImage(null)}
+                  title="Свернуть"
+                  className="absolute bottom-4 right-4 px-3.5 py-2.5 rounded-xl bg-black/70 hover:bg-black text-white inline-flex items-center gap-2 text-xs font-semibold border border-white/15 shadow-lg transition"
+                >
+                  <Icons.Collapse className="w-5 h-5" />
+                  <span>Свернуть</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Встроенный диалог подтверждения */}
+          {confirmDialog && (
+            <ModalWrapper onClose={() => setConfirmDialog(null)} title={confirmDialog.title}>
+              <p className="text-sm text-slate-600 mb-5">{confirmDialog.message}</p>
+              <div className="flex justify-end gap-2">
+                <button onClick={() => setConfirmDialog(null)} className="px-4 py-2 rounded-full text-sm text-slate-600 hover:bg-slate-100">
+                  Отмена
+                </button>
+                <button onClick={confirmDialog.onConfirm} className="px-5 py-2 rounded-full text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">
+                  Подтвердить
+                </button>
+              </div>
+            </ModalWrapper>
+          )}
+        </div>
+      );
+    }
+
+    function ModalWrapper({ title, onClose, children }) {
+      return (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={onClose}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 pb-3 border-b border-slate-100 mb-4">
+              <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+              <button onClick={onClose} className="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                <Icons.Close className="w-5 h-5" />
+              </button>
+            </div>
+            {children}
+          </div>
+        </div>
+      );
+    }
+
+    function AddItemModal({ mode, prefill, onClose, onSubmit }) {
+      const [itemName, setItemName] = useState(prefill?.item_name || "");
+      const [category, setCategory] = useState(prefill?.category || CATEGORIES[0]);
+      const [description, setDescription] = useState(prefill?.description || "");
+      const [location, setLocation] = useState(prefill?.location || "");
+      const [date, setDate] = useState(todayISO());
+      const [contact, setContact] = useState("");
+      const [image, setImage] = useState(prefill?.image || null);
+      const [error, setError] = useState("");
+
+      const handleFile = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const compressed = await compressImageFile(f);
+        setImage(compressed);
+      };
+
+      const submit = (e) => {
+        e.preventDefault();
+        if (!itemName.trim() || !contact.trim() || (mode === "found" && !location.trim())) {
+          setError(mode === "found"
+            ? "Пожалуйста, заполните название, место в школе и контакт."
+            : "Пожалуйста, заполните название предмета и контакт для связи.");
+          return;
+        }
+        onSubmit({
+          status: mode,
+          item_name: itemName.trim(),
+          category,
+          description: description.trim() || "Подробности не указаны.",
+          location: location.trim() || "Примерное место не указано",
+          date,
+          contact: contact.trim(),
+          image,
+          iconType: prefill?.iconType || null
+        });
+      };
+
+      return (
+        <ModalWrapper
+          onClose={onClose}
+          title={mode === "found" ? "Добавить найденную вещь" : "Оставить заявку о потере"}
+        >
+          <form onSubmit={submit} className="space-y-3.5 text-sm">
+            {error && <div className="p-3 rounded-xl bg-rose-50 text-rose-700 text-xs font-medium">{error}</div>}
+            <div>
+              <label className="block font-medium text-slate-700 mb-1">Название предмета *</label>
+              <input
+                type="text"
+                value={itemName}
+                onChange={(e) => setItemName(e.target.value)}
+                placeholder="Например: Синий пенал"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#3B5BDB]"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-medium text-slate-700 mb-1">Категория</label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#3B5BDB]"
+                >
+                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block font-medium text-slate-700 mb-1">Дата</label>
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#3B5BDB]"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block font-medium text-slate-700 mb-1">
+                {mode === "lost" ? "Место в школе (примерное место потери)" : "Место в школе *"}
+              </label>
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder={mode === "lost" ? "Например: около столовой или 2 этаж (необязательно)" : "Например: Столовая, 1 этаж"}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#3B5BDB]"
+              />
+            </div>
+            <div>
+              <label className="block font-medium text-slate-700 mb-1">Описание</label>
+              <textarea
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Цвет, бренд, особые приметы..."
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#3B5BDB]"
+              />
+            </div>
+            <div>
+              <label className="block font-medium text-slate-700 mb-1">Контакт для связи *</label>
+              <input
+                type="text"
+                value={contact}
+                onChange={(e) => setContact(e.target.value)}
+                placeholder="Например: Вахта 1 этажа или Иван 8 «А»"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#3B5BDB]"
+              />
+            </div>
+            <div>
+              <label className="block font-medium text-slate-700 mb-1">Фотография (необязательно)</label>
+              <input type="file" accept="image/*" onChange={handleFile} className="text-xs text-slate-500" />
+              {image && (
+                <div className="mt-2 relative inline-block">
+                  <img src={image} alt="Превью" className="h-24 rounded-xl object-cover border border-slate-200" />
+                  <button
+                    type="button"
+                    onClick={() => setImage(null)}
+                    className="absolute -top-2 -right-2 bg-slate-900 text-white rounded-full p-1"
+                  >
+                    <Icons.Close className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={onClose} className="px-4 py-2 rounded-full text-slate-600 hover:bg-slate-100">Отмена</button>
+              <button type="submit" className="px-5 py-2 rounded-full bg-[#3B5BDB] hover:bg-[#364FC7] text-white font-semibold">
+                Опубликовать
+              </button>
+            </div>
+          </form>
+        </ModalWrapper>
+      );
+    }
+
+    function StatsModal({ items, onClose }) {
+      const total = items.length || 1;
+      const foundCount = items.filter((i) => i.status === "found").length;
+      const lostCount = items.filter((i) => i.status === "lost").length;
+      const returnedCount = items.filter((i) => i.status === "returned").length;
+
+      return (
+        <ModalWrapper onClose={onClose} title="Статистика бюро находок">
+          <div className="grid grid-cols-3 gap-3 mb-5 text-center">
+            <div className="bg-emerald-50 rounded-xl p-3">
+              <div className="text-2xl font-bold text-emerald-700">{foundCount}</div>
+              <div className="text-xs text-emerald-800">Найдено</div>
+            </div>
+            <div className="bg-amber-50 rounded-xl p-3">
+              <div className="text-2xl font-bold text-amber-700">{lostCount}</div>
+              <div className="text-xs text-amber-800">Потеряно</div>
+            </div>
+            <div className="bg-slate-100 rounded-xl p-3">
+              <div className="text-2xl font-bold text-slate-700">{returnedCount}</div>
+              <div className="text-xs text-slate-600">Возвращено</div>
+            </div>
+          </div>
+          <div className="space-y-3">
+            {CATEGORIES.map((cat) => {
+              const count = items.filter((i) => i.category === cat).length;
+              const pct = Math.round((count / total) * 100);
+              return (
+                <div key={cat}>
+                  <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                    <span>{cat}</span>
+                    <span>{count} ({pct}%)</span>
+                  </div>
+                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-[#3B5BDB] rounded-full" style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </ModalWrapper>
+      );
+    }
+
+    function AIAssistantView({ items, aiSettings, onOpenItem, onPublishFromAI }) {
+      const initialMsg = {
+        id: "m-init",
+        role: "assistant",
+        text: "Здравствуйте! Я ИИ-помощник бюро находок. Прикрепите фото находки или потери (кнопка со скрепкой, перетаскивание или Ctrl+V), добавьте комментарий — я распознаю предмет, сверю его с общей базой и при совпадении покажу карточку владельца. Результат можно в один клик опубликовать в общей ленте. Попробуйте демо-тесты в левой панели!"
+      };
+      const [messages, setMessages] = useState([initialMsg]);
+      const [mode, setMode] = useState("match"); // match | create
+      const [inputText, setInputText] = useState("");
+      const [pendingImage, setPendingImage] = useState(null);
+      const [pendingName, setPendingName] = useState("");
+      const [isDragging, setIsDragging] = useState(false);
+      const [isLoading, setIsLoading] = useState(false);
+      const fileInputRef = useRef(null);
+      const chatEndRef = useRef(null);
+
+      useEffect(() => {
+        chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      }, [messages]);
+
+      const attachFile = async (file) => {
+        if (!file || !file.type.startsWith("image/")) return;
+        const dataUrl = await compressImageFile(file);
+        setPendingImage(dataUrl);
+        setPendingName(file.name || "photo.jpg");
+      };
+
+      const handlePaste = (e) => {
+        const clipItems = e.clipboardData?.items || [];
+        for (const ci of clipItems) {
+          if (ci.type.startsWith("image/")) {
+            const f = ci.getAsFile();
+            if (f) attachFile(f);
+            break;
+          }
+        }
+      };
+
+      const sendMessage = async (overrideText, overrideImage, overrideName) => {
+        if (aiSettings.maintenanceMode) return;
+        const txt = (overrideText ?? inputText).trim();
+        const img = overrideImage ?? pendingImage;
+        const fname = overrideName ?? pendingName;
+        if (!txt && !img) return;
+
+        const userMsg = {
+          id: `u-${Date.now()}`,
+          role: "user",
+          text: txt || "Проверьте фотографию",
+          image: img
+        };
+        setMessages((prev) => [...prev, userMsg]);
+        if (overrideText === undefined) {
+          setInputText("");
+          setPendingImage(null);
+          setPendingName("");
+        }
+        setIsLoading(true);
+
+        try {
+          if (aiSettings.provider !== "demo" && aiSettings.apiKey) {
+            // Реальный вызов API OpenRouter или Google Gemini
+            const baseList = items.map((i) => `${i.id}: ${i.item_name} (${i.category}, ${i.location})`).join("\n");
+            const prompt = `Ты ИИ-помощник школьного бюро находок. Кратко на русском языке: 1) назови предмет, 2) укажи категорию из списка [${CATEGORIES.join(", ")}], 3) есть ли совпадения в списке:\n${baseList}\nКомментарий пользователя: ${txt}`;
+
+            let replyText = "";
+            if (aiSettings.provider === "gemini") {
+              const parts = [{ text: prompt }];
+              if (img && img.includes(",")) {
+                parts.push({ inline_data: { mime_type: "image/jpeg", data: img.split(",")[1] } });
+              }
+              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${aiSettings.model || "gemini-1.5-flash"}:generateContent?key=${encodeURIComponent(aiSettings.apiKey)}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ contents: [{ parts }] })
+              });
+              const data = await res.json();
+              replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Не удалось получить ответ от Gemini API.";
+            } else if (aiSettings.provider === "openrouter") {
+              const content = [{ type: "text", text: prompt }];
+              if (img) content.push({ type: "image_url", image_url: { url: img } });
+              const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${aiSettings.apiKey}`
+                },
+                body: JSON.stringify({
+                  model: aiSettings.model || "google/gemini-2.0-flash-001",
+                  messages: [{ role: "user", content }]
+                })
+              });
+              const data = await res.json();
+              replyText = data?.choices?.[0]?.message?.content || "Не удалось получить ответ от OpenRouter.";
+            }
+
+            const demoFallback = runDemoAI(txt, fname, items, aiSettings.threshold);
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: `a-${Date.now()}`,
+                role: "assistant",
+                text: replyText,
+                analysis: { ...demoFallback, sourceImage: img }
+              }
+            ]);
+          } else {
+            await new Promise((r) => setTimeout(r, 450));
+            const agentRes = window.SCHOOL_AI_AGENT
+              ? await window.SCHOOL_AI_AGENT.analyze({
+                  imageDataUrl: img,
+                  text: txt,
+                  fileName: fname,
+                  items,
+                  threshold: aiSettings.threshold
+                })
+              : (() => {
+                  const r = runDemoAI(txt, fname, items, aiSettings.threshold);
+                  return {
+                    category: r.detectedCategory,
+                    itemName: r.detectedName,
+                    baseName: r.detectedName,
+                    colorName: "Не определен",
+                    iconType: r.detectedIcon,
+                    features: ["анализ по локальной модели"],
+                    confidence: r.confidence,
+                    isFoundIntent: true,
+                    lostMatches: r.matches.filter((m) => m.item.status === "lost"),
+                    allMatches: r.matches
+                  };
+                })();
+
+            const matchesToShow = agentRes.isFoundIntent ? agentRes.lostMatches : agentRes.allMatches;
+            const summary = agentRes.isFoundIntent
+              ? (matchesToShow.length > 0
+                  ? `Я изучил изображение и определил предмет. Вот люди, которые сейчас ищут похожую вещь:`
+                  : `Я изучил изображение и определил предмет. Сейчас никто не ищет похожую вещь по этим характеристикам — вы можете сразу опубликовать её в список найденных!`)
+              : (matchesToShow.length > 0
+                  ? `Найдены похожие записи в базе (порог от ${aiSettings.threshold}%):`
+                  : `Совпадений выше порога ${aiSettings.threshold}% в базе не найдено.`);
+
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: `a-${Date.now()}`,
+                role: "assistant",
+                text: summary,
+                analysis: {
+                  detectedName: agentRes.itemName,
+                  detectedCategory: agentRes.category,
+                  detectedIcon: agentRes.iconType,
+                  colorName: agentRes.colorName,
+                  ocrText: agentRes.ocrText,
+                  features: agentRes.features,
+                  confidence: agentRes.confidence,
+                  isFoundIntent: agentRes.isFoundIntent,
+                  matches: matchesToShow,
+                  sourceImage: img
+                }
+              }
+            ]);
+          }
+        } catch (err) {
+          const fallback = runDemoAI(txt, fname, items, aiSettings.threshold);
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `a-${Date.now()}`,
+              role: "assistant",
+              text: `Не удалось связаться с внешним API (${err.message}). Выполнен резервный локальный анализ: «${fallback.detectedName}».`,
+              analysis: { ...fallback, sourceImage: img }
+            }
+          ]);
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      const triggerDemoTest = (kind, label) => {
+        const img = createDemoSampleImage(kind);
+        sendMessage(`Демо-тест: ${label}`, img, `${kind}.png`);
+      };
+
+      return (
+        <section className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Левая панель */}
+          <aside className="lg:col-span-3 flex flex-col justify-between gap-6">
+            <div className="space-y-6">
+              <button
+                onClick={() => {
+                  setMessages([initialMsg]);
+                  setPendingImage(null);
+                  setInputText("");
+                }}
+                className="w-full py-2.5 px-4 rounded-full bg-[#3B5BDB] hover:bg-[#364FC7] text-white font-semibold text-sm shadow-sm transition"
+              >
+                + Новый запрос
+              </button>
+
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Режим</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => setMode("match")}
+                    className={`p-2 rounded-xl text-xs font-medium leading-tight transition ${mode === "match" ? "bg-[#3B5BDB] text-white" : "bg-[#F5F7FA] text-slate-700 hover:bg-slate-200"}`}
+                  >
+                    Поиск совпадений в базе
+                  </button>
+                  <button
+                    onClick={() => setMode("create")}
+                    className={`p-2 rounded-xl text-xs font-medium leading-tight transition ${mode === "create" ? "bg-[#3B5BDB] text-white" : "bg-[#F5F7FA] text-slate-700 hover:bg-slate-200"}`}
+                  >
+                    Создать карточку по фото
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Быстрые демо-тесты</div>
+                <div className="space-y-2">
+                  <button
+                    disabled={aiSettings.maintenanceMode}
+                    onClick={() => triggerDemoTest("pencil_case", "Фото синего пенала")}
+                    className="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#F5F7FA] hover:bg-slate-200/70 text-xs font-medium text-slate-700 transition disabled:opacity-50"
+                  >
+                    ✏️ Тест 1: Фото синего пенала
+                  </button>
+                  <button
+                    disabled={aiSettings.maintenanceMode}
+                    onClick={() => triggerDemoTest("phone", "Фото черного смартфона")}
+                    className="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#F5F7FA] hover:bg-slate-200/70 text-xs font-medium text-slate-700 transition disabled:opacity-50"
+                  >
+                    📱 Тест 2: Фото черного смартфона
+                  </button>
+                  <button
+                    disabled={aiSettings.maintenanceMode}
+                    onClick={() => triggerDemoTest("shoes", "Фото кроссовок")}
+                    className="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#F5F7FA] hover:bg-slate-200/70 text-xs font-medium text-slate-700 transition disabled:opacity-50"
+                  >
+                    👟 Тест 3: Фото кроссовок
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Статус ИИ */}
+            <div className="bg-[#F5F7FA] rounded-2xl p-4 text-xs space-y-1.5 border border-slate-100">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Текущий режим ИИ</div>
+              <div className="font-semibold text-[#3B5BDB] flex items-center gap-1.5">
+                <Icons.Sparkles className="w-4 h-4" />
+                <span>
+                  {aiSettings.provider === "demo"
+                    ? "Демо-режим (встроенный алгоритм)"
+                    : `${aiSettings.provider.toUpperCase()} API`}
+                </span>
+              </div>
+              <div className="text-slate-500">Модель: {aiSettings.model}</div>
+              <div className="text-[11px] text-slate-400 leading-snug pt-1">
+                {aiSettings.provider === "demo"
+                  ? "Работает встроенный алгоритм анализа — демо полностью автономно. Ключ подключается в админ-панели."
+                  : `Порог совпадения: ${aiSettings.threshold}%`}
+              </div>
+            </div>
+          </aside>
+
+          {/* Правая панель чата */}
+          <div
+            className={`lg:col-span-9 flex flex-col bg-white rounded-2xl border transition ${isDragging ? "border-[#3B5BDB] bg-blue-50/30" : "border-slate-200"} min-h-[540px] max-h-[78vh]`}
+            onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              const f = e.dataTransfer.files?.[0];
+              if (f) attachFile(f);
+            }}
+            onPaste={handlePaste}
+          >
+            <div className="flex-1 overflow-y-auto p-5 space-y-4">
+              {messages.map((m) => (
+                <div key={m.id} className={`flex gap-3 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                  {m.role === "assistant" && (
+                    <div className="w-8 h-8 rounded-full bg-[#3B5BDB] text-white flex items-center justify-center shrink-0 mt-1">
+                      <Icons.Sparkles className="w-4 h-4" />
+                    </div>
+                  )}
+                  <div className={`max-w-xl rounded-2xl p-4 text-sm leading-relaxed shadow-xs ${m.role === "user" ? "bg-[#3B5BDB] text-white" : "bg-[#F5F7FA] text-slate-800"}`}>
+                    {m.image && (
+                      <img src={m.image} alt="Вложение" className="max-h-44 rounded-xl mb-2.5 object-cover" />
+                    )}
+                    <div className="whitespace-pre-line">{m.text}</div>
+
+                    {m.analysis && (
+                      <div className="mt-3 space-y-3">
+                        <div className="bg-white rounded-xl p-3.5 border border-slate-200 text-xs space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-bold text-slate-900">{m.analysis.detectedName}</span>
+                            <span className="px-2 py-0.5 rounded-full bg-[#EDF2FF] text-[#3B5BDB] font-semibold">
+                              {m.analysis.confidence}%
+                            </span>
+                          </div>
+                          <div><span className="text-slate-500">Категория:</span> <span className="font-medium text-slate-800">{m.analysis.detectedCategory}</span></div>
+                          {m.analysis.colorName && (
+                            <div><span className="text-slate-500">Цвет:</span> <span className="font-medium text-slate-800">{m.analysis.colorName}</span></div>
+                          )}
+                          {m.analysis.ocrText && (
+                            <div><span className="text-slate-500">Текст с фото (OCR):</span> <span className="font-medium text-slate-800">«{m.analysis.ocrText.slice(0, 140)}»</span></div>
+                          )}
+                          {m.analysis.features && m.analysis.features.length > 0 && (
+                            <div>
+                              <span className="text-slate-500">Внешние признаки:</span>
+                              <ul className="mt-1 list-disc list-inside text-slate-700 space-y-0.5">
+                                {m.analysis.features.map((ft, idx) => <li key={idx}>{ft}</li>)}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+
+                        {m.analysis.matches && m.analysis.matches.map(({ item, score }) => (
+                          <div key={item.id} className="bg-white rounded-xl p-3 border border-amber-200 flex items-center justify-between gap-3">
+                            <div>
+                              <div className="text-xs font-bold text-amber-700">Ищут похожую вещь • Совпадение: {score}%</div>
+                              <div className="font-semibold text-slate-900 text-xs sm:text-sm">{item.item_name}</div>
+                              <div className="text-xs text-slate-500">{item.location} • {item.contact}</div>
+                            </div>
+                            <button
+                              onClick={() => onOpenItem(item)}
+                              className="px-3 py-1.5 rounded-full bg-[#3B5BDB] text-white text-xs font-semibold shrink-0"
+                            >
+                              Подробнее
+                            </button>
+                          </div>
+                        ))}
+
+                        {(!m.analysis.matches || m.analysis.matches.length === 0 || mode === "create") && (
+                          <button
+                            onClick={() =>
+                              onPublishFromAI({
+                                item_name: m.analysis.detectedName,
+                                category: m.analysis.detectedCategory,
+                                iconType: m.analysis.detectedIcon,
+                                image: m.analysis.sourceImage || null,
+                                description: `Цвет: ${m.analysis.colorName || "не определен"}. Признаки: ${(m.analysis.features || []).join(", ")}.`
+                              })
+                            }
+                            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#3B5BDB] to-emerald-600 hover:from-[#364FC7] hover:to-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
+                          >
+                            <Icons.Sparkles className="w-4 h-4" />
+                            <span>Опубликовать в список найденных вещей</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {isLoading && (
+                <div className="text-xs text-slate-400 pl-11">ИИ анализирует изображение и распознает текст...</div>
+              )}
+              <div ref={chatEndRef} />
+            </div>
+
+            {/* Панель ввода */}
+            <div className="p-4 border-t border-slate-100 bg-white rounded-b-2xl">
+              {pendingImage && (
+                <div className="mb-2.5 flex items-center gap-3 bg-slate-50 p-2 rounded-xl w-fit">
+                  <img src={pendingImage} alt="Превью" className="h-12 w-12 rounded-lg object-cover" />
+                  <span className="text-xs text-slate-600 max-w-[160px] truncate">{pendingName}</span>
+                  <button onClick={() => { setPendingImage(null); setPendingName(""); }} className="text-slate-400 hover:text-rose-600">
+                    <Icons.Close className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+
+              <div className="flex items-center gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => { if (e.target.files?.[0]) attachFile(e.target.files[0]); }}
+                />
+                <button
+                  disabled={aiSettings.maintenanceMode}
+                  onClick={() => fileInputRef.current?.click()}
+                  title="Прикрепить фото"
+                  className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 disabled:opacity-50"
+                >
+                  <Icons.Paperclip className="w-5 h-5" />
+                </button>
+                <input
+                  type="text"
+                  disabled={aiSettings.maintenanceMode}
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") sendMessage(); }}
+                  placeholder={aiSettings.maintenanceMode ? "Технические работы — отправка отключена" : "Например: нашел около столовой..."}
+                  className="flex-1 px-4 py-2.5 rounded-full bg-slate-100 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3B5BDB] disabled:opacity-50"
+                />
+                <button
+                  disabled={aiSettings.maintenanceMode || isLoading}
+                  onClick={() => sendMessage()}
+                  className="w-10 h-10 rounded-full bg-[#3B5BDB] hover:bg-[#364FC7] text-white flex items-center justify-center shrink-0 disabled:opacity-40 transition"
+                >
+                  <Icons.Send className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="text-[11px] text-slate-400 mt-1.5 pl-12">
+                Перетащите фото в окно чата или вставьте из буфера (Ctrl+V) • Enter — отправить
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function DatasetView({ items, onDownloadCSV }) {
+      return (
+        <div className="space-y-4">
+          <div className="bg-[#F5F7FA] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <h3 className="text-lg font-bold text-slate-900">Датасет базы вещей ({items.length})</h3>
+            <button
+              onClick={onDownloadCSV}
+              className="px-5 py-2.5 rounded-full bg-[#3B5BDB] hover:bg-[#364FC7] text-white text-sm font-semibold inline-flex items-center gap-2 shrink-0 shadow-sm"
+            >
+              <Icons.Download className="w-4 h-4" />
+              <span>Скачать датасет (.CSV)</span>
+            </button>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                  <tr>
+                    <th className="py-3 px-4">ID</th>
+                    <th className="py-3 px-4">Статус</th>
+                    <th className="py-3 px-4">Название</th>
+                    <th className="py-3 px-4">Категория</th>
+                    <th className="py-3 px-4">Описание</th>
+                    <th className="py-3 px-4">Место</th>
+                    <th className="py-3 px-4">Дата</th>
+                    <th className="py-3 px-4">Контакт</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {items.map((it) => (
+                    <tr key={it.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 px-4 font-mono text-xs text-slate-400">{it.id}</td>
+                      <td className="py-3 px-4"><StatusBadge status={it.status} /></td>
+                      <td className="py-3 px-4 font-medium text-slate-900">{it.item_name}</td>
+                      <td className="py-3 px-4 text-slate-600">{it.category}</td>
+                      <td className="py-3 px-4 text-slate-500 max-w-xs truncate">{it.description}</td>
+                      <td className="py-3 px-4 text-slate-600">{it.location}</td>
+                      <td className="py-3 px-4 text-slate-500 whitespace-nowrap">{formatDateRu(it.date)}</td>
+                      <td className="py-3 px-4 text-slate-600">{it.contact}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function AdminLoginModal({ onClose, onSuccess }) {
+      const [login, setLogin] = useState("");
+      const [password, setPassword] = useState("");
+      const [error, setError] = useState("");
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (login.trim() === "admin" && password === "1636") {
+          onSuccess();
+        } else {
+          setError("Неверный логин или пароль.");
+        }
+      };
+
+      return (
+        <ModalWrapper onClose={onClose} title="Вход в админ-панель">
+          <form onSubmit={handleSubmit} className="space-y-3.5 text-sm">
+            <div className="p-3 rounded-xl bg-[#EDF2FF] text-[#3B5BDB] text-xs">
+              Подсказка для защиты проекта: логин <strong>admin</strong>, пароль <strong>1636</strong>
+            </div>
+            {error && <div className="p-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs">{error}</div>}
+            <div>
+              <label className="block font-medium text-slate-700 mb-1">Логин</label>
+              <input
+                type="text"
+                value={login}
+                onChange={(e) => setLogin(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#3B5BDB]"
+              />
+            </div>
+            <div>
+              <label className="block font-medium text-slate-700 mb-1">Пароль</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#3B5BDB]"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={onClose} className="px-4 py-2 rounded-full text-slate-600 hover:bg-slate-100">Отмена</button>
+              <button type="submit" className="px-5 py-2 rounded-full bg-[#3B5BDB] text-white font-semibold">Войти</button>
+            </div>
+          </form>
+        </ModalWrapper>
+      );
+    }
+
+    function AdminView({
+      items, setItems, storagePoints, setStoragePoints, aiSettings, setAiSettings,
+      logs, addLog, notify, setConfirmDialog, onLogout, onDownloadDatasetCSV, onResetDB, onExportAll
+    }) {
+      const [tab, setTab] = useState("ai");
+      const [showKey, setShowKey] = useState(false);
+      const [newSpName, setNewSpName] = useState("");
+      const [newSpFloor, setNewSpFloor] = useState("");
+      const [newSpHours, setNewSpHours] = useState("");
+
+      const changeStatus = (id, status) => {
+        setItems((prev) => prev.map((it) => (it.id === id ? { ...it, status } : it)));
+        addLog(`Статус карточки ${id} изменен на «${status}»`);
+        notify("Статус обновлен");
+      };
+
+      const deleteItem = (id) => {
+        setConfirmDialog({
+          title: "Удалить запись?",
+          message: "Карточка будет удалена из локальной базы без возможности восстановления.",
+          onConfirm: () => {
+            setItems((prev) => prev.filter((it) => it.id !== id));
+            addLog(`Удалена карточка ${id}`);
+            notify("Запись удалена");
+            setConfirmDialog(null);
+          }
+        });
+      };
+
+      const addStoragePoint = (e) => {
+        e.preventDefault();
+        if (!newSpName.trim()) return;
+        const sp = {
+          id: `sp-${Date.now()}`,
+          name: newSpName.trim(),
+          floor: newSpFloor.trim() || "Этаж не указан",
+          hours: newSpHours.trim() || "Пн–Пт: 08:00 – 18:00",
+          note: ""
+        };
+        setStoragePoints((prev) => [...prev, sp]);
+        addLog(`Добавлена точка хранения: ${sp.name}`);
+        setNewSpName("");
+        setNewSpFloor("");
+        setNewSpHours("");
+        notify("Точка хранения добавлена");
+      };
+
+      return (
+        <section className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">Панель администратора</h2>
+              <p className="text-sm text-slate-500">Управление ИИ, модерация заявок и системные настройки</p>
+            </div>
+            <button onClick={onLogout} className="px-4 py-2 rounded-full border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">
+              Выйти из админки
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: "ai", label: "Настройки ИИ и API" },
+              { id: "moderation", label: "Модерация базы вещей" },
+              { id: "system", label: "Управление системой" },
+              { id: "dataset", label: "Датасет" }
+            ].map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition ${tab === t.id ? "bg-[#3B5BDB] text-white" : "bg-[#F5F7FA] text-slate-700 hover:bg-slate-200"}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {tab === "ai" && (
+            <div className="bg-[#F5F7FA] rounded-2xl p-6 max-w-2xl space-y-4 text-sm">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Провайдер ИИ</label>
+                <select
+                  value={aiSettings.provider}
+                  onChange={(e) => {
+                    const p = e.target.value;
+                    const defaultModel = p === "demo" ? "builtin-smart-v1" : p === "gemini" ? "gemini-1.5-flash" : "google/gemini-2.0-flash-001";
+                    setAiSettings({ ...aiSettings, provider: p, model: defaultModel });
+                    addLog(`Провайдер ИИ переключен на ${p}`);
+                  }}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white"
+                >
+                  <option value="demo">Демо-режим (встроенный автономный алгоритм)</option>
+                  <option value="gemini">Google Gemini API</option>
+                  <option value="openrouter">OpenRouter API</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">API-ключ</label>
+                <div className="flex gap-2">
+                  <input
+                    type={showKey ? "text" : "password"}
+                    value={aiSettings.apiKey}
+                    onChange={(e) => setAiSettings({ ...aiSettings, apiKey: e.target.value })}
+                    placeholder={aiSettings.provider === "demo" ? "Для демо-режима ключ не требуется" : "Вставьте ключ API"}
+                    className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowKey(!showKey)}
+                    className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium"
+                  >
+                    {showKey ? "Скрыть" : "Показать"}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Модель</label>
+                <input
+                  type="text"
+                  value={aiSettings.model}
+                  onChange={(e) => setAiSettings({ ...aiSettings, model: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between font-semibold text-slate-700 mb-1">
+                  <span>Порог совпадения</span>
+                  <span className="text-[#3B5BDB]">{aiSettings.threshold}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={50}
+                  max={100}
+                  value={aiSettings.threshold}
+                  onChange={(e) => setAiSettings({ ...aiSettings, threshold: Number(e.target.value) })}
+                  className="w-full accent-[#3B5BDB]"
+                />
+              </div>
+
+              <button
+                onClick={() => {
+                  addLog("Сохранены настройки ИИ");
+                  notify("Настройки ИИ сохранены");
+                }}
+                className="px-5 py-2 rounded-full bg-[#3B5BDB] text-white font-semibold"
+              >
+                Сохранить настройки
+              </button>
+            </div>
+          )}
+
+          {tab === "moderation" && (
+            <div className="space-y-4">
+              <div className="flex justify-end">
+                <button
+                  onClick={onResetDB}
+                  className="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"
+                >
+                  Сбросить базу к database.js
+                </button>
+              </div>
+              <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <tr>
+                      <th className="py-3 px-4">Предмет</th>
+                      <th className="py-3 px-4">Место</th>
+                      <th className="py-3 px-4">Статус</th>
+                      <th className="py-3 px-4 text-right">Действия</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {items.map((it) => (
+                      <tr key={it.id}>
+                        <td className="py-3 px-4 font-medium text-slate-900">{it.item_name}</td>
+                        <td className="py-3 px-4 text-slate-500">{it.location}</td>
+                        <td className="py-3 px-4">
+                          <select
+                            value={it.status}
+                            onChange={(e) => changeStatus(it.id, e.target.value)}
+                            className="px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white"
+                          >
+                            <option value="found">Найдено</option>
+                            <option value="lost">Потеряно</option>
+                            <option value="returned">Возвращено</option>
+                          </select>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <button
+                            onClick={() => deleteItem(it.id)}
+                            className="text-xs font-semibold text-rose-600 hover:underline"
+                          >
+                            Удалить
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {tab === "dataset" && (
+            <DatasetView items={items} onDownloadCSV={onDownloadDatasetCSV} />
+          )}
+
+          {tab === "system" && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="space-y-6">
+                <div className="bg-[#F5F7FA] rounded-2xl p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <div className="font-bold text-slate-900 text-sm">Статус сервиса</div>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      {aiSettings.maintenanceMode ? "Технические работы (ИИ-чат заблокирован)" : "Система активна"}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => {
+                      const next = !aiSettings.maintenanceMode;
+                      setAiSettings({ ...aiSettings, maintenanceMode: next });
+                      addLog(next ? "Включен режим технических работ" : "Система переведена в штатный режим");
+                    }}
+                    className={`px-4 py-2 rounded-full text-xs font-semibold ${aiSettings.maintenanceMode ? "bg-amber-500 text-white" : "bg-emerald-600 text-white"}`}
+                  >
+                    {aiSettings.maintenanceMode ? "Технические работы" : "Система активна"}
+                  </button>
+                </div>
+
+                <div className="bg-[#F5F7FA] rounded-2xl p-5 space-y-3">
+                  <div className="font-bold text-slate-900 text-sm">Точки хранения вещей</div>
+                  <div className="space-y-2">
+                    {storagePoints.map((sp) => (
+                      <div key={sp.id} className="bg-white rounded-xl p-3 flex items-center justify-between text-xs">
+                        <div>
+                          <div className="font-semibold text-slate-800">{sp.name}</div>
+                          <div className="text-slate-500">{sp.floor} • {sp.hours}</div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            setStoragePoints((prev) => prev.filter((x) => x.id !== sp.id));
+                            addLog(`Удалена точка хранения: ${sp.name}`);
+                          }}
+                          className="text-rose-600 font-medium"
+                        >
+                          Удалить
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <form onSubmit={addStoragePoint} className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+                    <input
+                      type="text"
+                      placeholder="Название"
+                      value={newSpName}
+                      onChange={(e) => setNewSpName(e.target.value)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Этаж"
+                      value={newSpFloor}
+                      onChange={(e) => setNewSpFloor(e.target.value)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
+                    />
+                    <button type="submit" className="px-3 py-1.5 rounded-lg bg-[#3B5BDB] text-white text-xs font-semibold">
+                      Добавить
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <div className="bg-[#F5F7FA] rounded-2xl p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="font-bold text-slate-900 text-sm">Журнал действий администратора</div>
+                    <button
+                      onClick={onExportAll}
+                      className="px-3.5 py-1.5 rounded-full bg-[#3B5BDB] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      <Icons.Download className="w-3.5 h-3.5" />
+                      <span>Экспорт базы и логов (.CSV)</span>
+                    </button>
+                  </div>
+                  <div className="bg-white rounded-xl p-3 max-h-64 overflow-y-auto space-y-2 text-xs">
+                    {logs.map((l) => (
+                      <div key={l.id} className="border-b border-slate-100 pb-1.5 last:border-0">
+                        <span className="text-slate-400 mr-2">{l.time}</span>
+                        <span className="text-slate-700">{l.action}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
